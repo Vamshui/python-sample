@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My bookings · Staywell{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="eyebrow">Manage reservations</div>
+  <h1>My bookings</h1>
+  <form class="lookup" method="get" action="{{ url_for('my_bookings') }}">
+    <div class="field">
+      <label for="email">Email address</label>
+      <input id="email" type="email" name="email" value="{{ email }}" placeholder="you@example.com" required>
+    </div>
+    <button type="submit">Find bookings</button>
+  </form>
+
+  {% if email %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Ref</th><th>Room</th><th>Stay</th><th>Guests</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td><strong>{{ b.room.name }}</strong></td>
+          <td>{{ b.check_in }} → {{ b.check_out }}</td>
+          <td>{{ b.guests }}</td>
+          <td>${{ "%.2f"|format(b.total_price) }}</td>
+          <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+          <td>
+            {% if b.status == "confirmed" %}
+            <form method="post" action="{{ url_for('cancel', booking_id=b.id) }}" onsubmit="return confirm('Cancel this booking?')">
+              <input type="hidden" name="email" value="{{ email }}">
+              <button class="danger" type="submit">Cancel</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted" style="text-align:center;padding:36px">No bookings found for this email.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

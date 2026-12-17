@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Welcome to Staywell</div>
+    <h1>Find your perfect stay, effortlessly.</h1>
+    <p>Handpicked rooms and suites with unbeatable comfort. Choose your dates and book in under a minute.</p>
+  </div>
+</section>
+<div class="container search-wrap">
+  <form class="search" method="get" action="{{ url_for('index') }}">
+    <div class="field">
+      <label for="check_in">Check-in</label>
+      <input id="check_in" type="date" name="check_in" min="{{ today }}" value="{{ form.check_in }}" required>
+    </div>
+    <div class="field">
+      <label for="check_out">Check-out</label>
+      <input id="check_out" type="date" name="check_out" min="{{ today }}" value="{{ form.check_out }}" required>
+    </div>
+    <div class="field">
+      <label for="guests">Guests</label>
+      <input id="guests" type="number" name="guests" min="1" max="10" value="{{ form.guests }}" required>
+    </div>
+    <button type="submit">Search rooms</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">{{ "Available for your dates" if searched else "Accommodation" }}</div>
+      <h2>{{ "Available rooms" if searched else "Our rooms & suites" }}</h2>
+    </div>
+    <span class="muted">{{ rooms|length }} option{{ "" if rooms|length == 1 else "s" }}</span>
+  </div>
+
+  <div class="grid">
+    {% for room in rooms %}
+    <article class="card">
+      <div class="thumb">
+        <img src="{{ room.image_url }}" alt="{{ room.name }}" loading="lazy">
+        <span class="tag">{{ room.type }}</span>
+      </div>
+      <div class="card-body">
+        <h3>{{ room.name }}</h3>
+        <div class="meta"><span>Up to {{ room.capacity }} guest{{ "" if room.capacity == 1 else "s" }}</span><span>Free Wi-Fi</span><span>Free cancellation</span></div>
+        <p>{{ room.description }}</p>
+        <div class="card-foot">
+          <div class="price">${{ "%.0f"|format(room.price_per_night) }} <small>/ night</small></div>
+          <a class="btn dark" href="{{ url_for('room_detail', room_id=room.id, check_in=form.check_in if searched else '', check_out=form.check_out if searched else '', guests=form.guests) }}">View &amp; book</a>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty">
+      <h3>No rooms available</h3>
+      <p class="muted">Try different dates or fewer guests.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="perks">
+  <div class="perk">
+    <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h3>Best rate guarantee</h3><p>Book direct and always get our lowest price.</p>
+  </div>
+  <div class="perk">
+    <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <h3>Instant confirmation</h3><p>Receive your booking reference immediately.</p>
+  </div>
+  <div class="perk">
+    <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/></svg></div>
+    <h3>Free cancellation</h3><p>Change of plans? Cancel anytime from My bookings.</p>
+  </div>
+</section>
+{% endblock %}

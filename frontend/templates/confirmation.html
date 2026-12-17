@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.status }} · Staywell{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="panel">
+    <div class="check"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1>Booking {{ booking.status }}</h1>
+    <span class="ref">Reference #{{ booking.id }}</span>
+    <ul class="summary">
+      <li><span>Room</span><strong>{{ booking.room.name }}</strong></li>
+      <li><span>Guest</span>{{ booking.guest_name }}</li>
+      <li><span>Email</span>{{ booking.email }}</li>
+      <li><span>Check-in</span>{{ booking.check_in }}</li>
+      <li><span>Check-out</span>{{ booking.check_out }}</li>
+      <li><span>Guests</span>{{ booking.guests }}</li>
+      <li><span>Total</span><strong>${{ "%.2f"|format(booking.total_price) }}</strong></li>
+    </ul>
+    <a class="btn dark" href="{{ url_for('my_bookings', email=booking.email) }}">View my bookings</a>
+    <a class="btn outline" href="{{ url_for('index') }}">Back to rooms</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }} · Staywell{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="crumbs"><a href="{{ url_for('index') }}">Rooms</a> / {{ room.name }}</div>
+  <div class="detail">
+    <div class="photo"><img src="{{ room.image_url }}" alt="{{ room.name }}"></div>
+    <div>
+      <div class="eyebrow">{{ room.type }}</div>
+      <h1>{{ room.name }}</h1>
+      <p class="muted">{{ room.description }}</p>
+      <div class="chips">
+        <span class="chip">Up to {{ room.capacity }} guests</span>
+        <span class="chip">Free Wi-Fi</span>
+        <span class="chip">Air conditioning</span>
+        <span class="chip">Free cancellation</span>
+      </div>
+
+      <div class="booking-box" data-price="{{ room.price_per_night }}">
+        <div class="price">${{ "%.0f"|format(room.price_per_night) }} <small>/ night</small></div>
+        <form class="booking" method="post" action="{{ url_for('book') }}">
+          <input type="hidden" name="room_id" value="{{ room.id }}">
+          <div class="field"><label>Full name</label><input type="text" name="guest_name" required maxlength="100" placeholder="Your name"></div>
+          <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@example.com"></div>
+          <div class="row">
+            <div class="field"><label>Check-in</label><input type="date" name="check_in" min="{{ today }}" value="{{ form.check_in }}" required></div>
+            <div class="field"><label>Check-out</label><input type="date" name="check_out" min="{{ today }}" value="{{ form.check_out }}" required></div>
+          </div>
+          <div class="field"><label>Guests</label><input type="number" name="guests" min="1" max="{{ room.capacity }}" value="{{ form.guests }}" required></div>
+          <div class="calc"><div><span id="calc-nights">Select dates</span><span id="calc-total">—</span></div></div>
+          <button type="submit">Confirm booking</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
